@@ -2,7 +2,8 @@
 param(
     [string]$GameDirectory = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Rainbow Six - Siege'),
     [string]$BackupDirectory = $PSScriptRoot,
-    [string]$AccountId
+    [string]$AccountId,
+    [string]$LauncherSaveDirectory = (Join-Path ${env:ProgramFiles(x86)} 'Ubisoft\Ubisoft Game Launcher\savegames')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -32,23 +33,37 @@ if ($destination -eq $repository -or
 Assert-NoReparsePoint $repository
 Assert-NoReparsePoint $destination
 Assert-NoReparsePoint (Join-Path $repository 'manifest.json')
+$launcher = [IO.Path]::GetFullPath($LauncherSaveDirectory).TrimEnd('\')
 $manifest = Get-Content -LiteralPath (Join-Path $repository 'manifest.json') -Raw | ConvertFrom-Json
 $manifest = @($manifest)
 $plan = @()
 $seen = @{}
 foreach ($entry in $manifest) {
-    # Restore account configuration only; benchmark reports are historical data.
-    if ($entry.Path -notmatch '^Rainbow Six - Siege\\([^\\/]+)\\GameSettings\.ini$') { continue }
-    $account = $Matches[1]
-    if ($account -in @('.', '..') -or $account.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) {
-        throw "Invalid account directory in manifest: $account"
+    if ($entry.Path -match '^Rainbow Six - Siege\\([^\\/]+)\\GameSettings\.ini$') {
+        $account = $Matches[1]
+        if ($account -in @('.', '..') -or $account.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) {
+            throw "Invalid account directory in manifest: $account"
+        }
+        $relative = Join-Path $account 'GameSettings.ini'
+        $outputFile = Join-Path $destination $relative
+    } elseif ($entry.Path -match '^Rainbow Six - Siege\\Launcher Saves\\([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\\(1843|635)\\([0-9]+\.save)$') {
+        $account = $Matches[1]
+        if ($AccountId -and $account -ne $AccountId) { continue }
+        if ($launcher -eq $repository -or
+            $launcher.StartsWith($repository + '\', [StringComparison]::OrdinalIgnoreCase) -or
+            $repository.StartsWith($launcher + '\', [StringComparison]::OrdinalIgnoreCase)) {
+            throw 'LauncherSaveDirectory and BackupDirectory must not overlap.'
+        }
+        $savePath = "$account\$($Matches[2])\$($Matches[3])"
+        $relative = Join-Path 'Launcher Saves' $savePath
+        $outputFile = Join-Path $launcher $savePath
+    } else {
+        continue
     }
     if ($AccountId -and $account -ne $AccountId) { continue }
-    if ($seen.ContainsKey($account)) { throw "Duplicate account in manifest: $account" }
-    $seen[$account] = $true
-    $relative = Join-Path $account 'GameSettings.ini'
+    if ($seen.ContainsKey($outputFile)) { throw "Duplicate destination in manifest: $outputFile" }
+    $seen[$outputFile] = $true
     $inputFile = Join-Path $source $relative
-    $outputFile = Join-Path $destination $relative
     Assert-NoReparsePoint $inputFile
     Assert-NoReparsePoint $outputFile
     if ((Get-FileHash -LiteralPath $inputFile -Algorithm SHA256).Hash -ne $entry.SHA256 -or
@@ -57,8 +72,9 @@ foreach ($entry in $manifest) {
     }
     $plan += [pscustomobject]@{ Source=$inputFile; Target=$outputFile; Relative=$relative; Hash=$entry.SHA256; Existed=(Test-Path -LiteralPath $outputFile) }
 }
-if (-not $plan.Count) { throw 'No matching account configurations found in manifest.json.' }
-if (-not $PSCmdlet.ShouldProcess($destination, "Restore $($plan.Count) account configuration(s)")) { return }
+if (-not $plan.Count) { throw 'No matching settings or launcher saves found in manifest.json.' }
+$targets = ($plan | ForEach-Object { Split-Path $_.Target -Parent } | Sort-Object -Unique) -join ', '
+if (-not $PSCmdlet.ShouldProcess($targets, "Restore $($plan.Count) Rainbow Six files")) { return }
 
 $safety = Join-Path ([IO.Path]::GetTempPath()) ('RainbowSix-BeforeRestore-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $safety | Out-Null
@@ -93,5 +109,5 @@ try {
     }
     throw
 }
-Write-Output "Restored $($plan.Count) account configuration(s) to $destination."
-Write-Output "Previous configuration files, if any, retained in: $safety"
+Write-Output "Restored $($plan.Count) Rainbow Six files."
+Write-Output "Previous files, if any, retained in: $safety"

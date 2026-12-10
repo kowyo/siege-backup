@@ -1,10 +1,10 @@
 [
   {
     "Path": "Rainbow Six - Siege\\2c10a7b7-1685-43ba-9bfc-4b367cb414ff\\GameSettings.ini",
-    "Bytes": 5683,
-    "SHA256": "17B34B9C7382EBE260F2099B94FF4E9F95E167BDF5B46686A03806CE7B9AF5D4",
+    "Bytes": 5617,
+    "SHA256": "51B6BBD26D459DF2D320EDB3CC8F8A40FC7B3AA361BACFE370FC62D014A865F0",
     "OriginalPath": "C:\\Users\\kowyo\\Documents\\My Games\\Rainbow Six - Siege\\2c10a7b7-1685-43ba-9bfc-4b367cb414ff\\GameSettings.ini",
-    "OriginalLastWriteTime": "2026-11-05T23:11:15.9054033+08:00"
+    "OriginalLastWriteTime": "2026-12-10T23:00:07.4750711+08:00"
   },
   {
     "Path": "Rainbow Six - Siege\\Benchmark\\Benchmark-2025.08.09-11.04.25.ini",
@@ -32,7 +32,7 @@
     "Bytes": 1103367,
     "SHA256": "EDAF738C3C7C3DA869A63619305D64A9B0CB646DF59B8DDD559B972CBBDE4C77",
     "OriginalPath": "C:\\Users\\kowyo\\Documents\\My Games\\Rainbow Six - Siege\\Benchmark\\Benchmark-2025.11.13-16.59.47.html",
-    "OriginalLastWriteTime": "2025-11-13T16:59:47.024575+08:00"
+    "OriginalLastWriteTime": "2025-11-13T16:59:47.0245750+08:00"
   },
   {
     "Path": "Rainbow Six - Siege\\Benchmark\\Benchmark-2026.05.28-00.12.13.ini",
@@ -166,5 +166,26 @@
     "SHA256": "465EFBAD933266024AC49C33CD4B19C02330F759B628BE8B2524018D84B30C2D",
     "OriginalPath": "C:\\Users\\kowyo\\Documents\\My Games\\Rainbow Six - Siege\\c98e157d-21ce-4395-8f53-d1a336a5a514\\GameSettings.ini",
     "OriginalLastWriteTime": "2025-06-15T22:32:39.9839814+08:00"
+  },
+  {
+    "Path": "Rainbow Six - Siege\\Launcher Saves\\2c10a7b7-1685-43ba-9bfc-4b367cb414ff\\1843\\1.save",
+    "Bytes": 89494,
+    "SHA256": "3D5EFF7E01818B9E69DC842E4D4A412234E5646C76EB60C58477A9AC7C5D6A29",
+    "OriginalPath": "C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher\\savegames\\2c10a7b7-1685-43ba-9bfc-4b367cb414ff\\1843\\1.save",
+    "OriginalLastWriteTime": "2026-12-10T23:55:24.5430000+08:00"
+  },
+  {
+    "Path": "Rainbow Six - Siege\\Launcher Saves\\2c10a7b7-1685-43ba-9bfc-4b367cb414ff\\1843\\3.save",
+    "Bytes": 29732,
+    "SHA256": "16E5EBE678CE67B5B22B1A4E763C1338F36F215C7C32FD5982181DBBB80F3B2F",
+    "OriginalPath": "C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher\\savegames\\2c10a7b7-1685-43ba-9bfc-4b367cb414ff\\1843\\3.save",
+    "OriginalLastWriteTime": "2026-12-01T23:35:27.2680000+08:00"
+  },
+  {
+    "Path": "Rainbow Six - Siege\\Launcher Saves\\2c10a7b7-1685-43ba-9bfc-4b367cb414ff\\1843\\4.save",
+    "Bytes": 79129,
+    "SHA256": "9D66879AFD4D68173D0B62B303623AEDF90855B3064FB27B6F907C6440843191",
+    "OriginalPath": "C:\\Program Files (x86)\\Ubisoft\\Ubisoft Game Launcher\\savegames\\2c10a7b7-1685-43ba-9bfc-4b367cb414ff\\1843\\4.save",
+    "OriginalLastWriteTime": "2026-12-10T23:55:24.5760000+08:00"
   }
 ]

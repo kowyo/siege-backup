@@ -1,7 +1,9 @@
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [string]$GameDirectory = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\Rainbow Six - Siege'),
-    [string]$BackupDirectory = $PSScriptRoot
+    [string]$BackupDirectory = $PSScriptRoot,
+    [string]$LauncherSaveDirectory = (Join-Path ${env:ProgramFiles(x86)} 'Ubisoft\Ubisoft Game Launcher\savegames'),
+    [guid]$LauncherAccountId
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,19 +36,59 @@ if (@($items | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePo
     throw 'The game directory contains a symbolic link or junction.'
 }
 $files = @($items | Where-Object { -not $_.PSIsContainer })
-if (-not @($files | Where-Object Name -eq 'GameSettings.ini').Count) {
+$settings = @($files | Where-Object Name -eq 'GameSettings.ini')
+if (-not $settings.Count) {
     throw 'No GameSettings.ini found in GameDirectory.'
+}
+$launcher = [IO.Path]::GetFullPath($LauncherSaveDirectory).TrimEnd('\')
+if ($launcher -eq $repository -or
+    $launcher.StartsWith($repository + '\', [StringComparison]::OrdinalIgnoreCase) -or
+    $repository.StartsWith($launcher + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'LauncherSaveDirectory and BackupDirectory must not overlap.'
+}
+if ($launcher -eq $source -or
+    $launcher.StartsWith($source + '\', [StringComparison]::OrdinalIgnoreCase) -or
+    $source.StartsWith($launcher + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'LauncherSaveDirectory and GameDirectory must not overlap.'
+}
+Assert-NoReparsePoint $launcher
+$gameIds = @('1843', '635')
+$saveFiles = @(foreach ($setting in $settings) {
+    $account = $setting.Directory.Name
+    if ($setting.Directory.Parent.FullName -ne $source -or
+        $account -notmatch '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' -or
+        ($LauncherAccountId -and $account -ne $LauncherAccountId.ToString())) { continue }
+    foreach ($gameId in $gameIds) {
+        $saveFolder = Join-Path $launcher "$account\$gameId"
+        Assert-NoReparsePoint $saveFolder
+        if (Test-Path -LiteralPath $saveFolder -PathType Container) {
+            Get-ChildItem -LiteralPath $saveFolder -File -Force | Where-Object Name -match '^[0-9]+\.save$'
+        }
+    }
+})
+if ($LauncherAccountId -and -not $saveFiles.Count) {
+    throw "No launcher saves found for $LauncherAccountId."
+}
+foreach ($file in $saveFiles) { Assert-NoReparsePoint $file.FullName }
+$target = Join-Path $repository 'Rainbow Six - Siege'
+$manifestPath = Join-Path $repository 'manifest.json'
+Assert-NoReparsePoint $target
+Assert-NoReparsePoint $manifestPath
+if (-not $saveFiles.Count -and (Test-Path -LiteralPath (Join-Path $target 'Launcher Saves'))) {
+    throw 'No launcher saves found. Check LauncherSaveDirectory before replacing the existing backup.'
 }
 if (-not $PSCmdlet.ShouldProcess($repository, 'Replace the international backup and manifest')) { return }
 
 $staging = Join-Path ([IO.Path]::GetTempPath()) ('RainbowSix-Backup-' + [guid]::NewGuid().ToString('N'))
 $newGame = Join-Path $staging 'NewGame'
-$target = Join-Path $repository 'Rainbow Six - Siege'
-$manifestPath = Join-Path $repository 'manifest.json'
 New-Item -ItemType Directory -Path $newGame -Force | Out-Null
 $manifest = @()
-foreach ($file in $files) {
-    $relative = $file.FullName.Substring($source.Length + 1)
+foreach ($file in ($files + $saveFiles)) {
+    if ($file.FullName.StartsWith($launcher + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        $relative = Join-Path 'Launcher Saves' $file.FullName.Substring($launcher.Length + 1)
+    } else {
+        $relative = $file.FullName.Substring($source.Length + 1)
+    }
     $copy = Join-Path $newGame $relative
     New-Item -ItemType Directory -Path (Split-Path $copy -Parent) -Force | Out-Null
     Copy-Item -LiteralPath $file.FullName -Destination $copy
