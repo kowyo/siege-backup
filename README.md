@@ -2,7 +2,7 @@
 
 Back up and restore Rainbow Six Siege settings and equipped operator customization on Windows without a terminal.
 
-[Download the Windows x64 installer](https://github.com/kowyo/rainbow-six-config-backup/releases/latest/download/SiegeBackupSetup-x64.exe)
+[Download the Windows x64 installer](https://github.com/kowyo/siege-backup/releases/latest/download/SiegeBackupSetup-x64.exe)
 
 ![Siege Backup in dark mode, with the Back up and Restore panels](docs/siege-backup.png)
 
