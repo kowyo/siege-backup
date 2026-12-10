@@ -29,6 +29,31 @@ For a custom installation or a preview:
 
 ## Restore
 
+### Restore on a new Windows PC
+
+1. Install the Steam version of Rainbow Six Siege and sign in with the same Steam and Ubisoft accounts used for the backup.
+2. Temporarily disable cloud save synchronization in Ubisoft Connect, then fully exit Ubisoft Connect and Siege. [Ubisoft cloud-sync guide](https://www.ubisoft.com/en-gb/help/connectivity-and-performance/article/disabling-cloud-sync-in-ubisoft-connect-pc/000063189)
+3. Open PowerShell and clone the repository. If Git is unavailable, download the ZIP from GitHub, extract it, and open PowerShell in the extracted folder.
+
+   ```powershell
+   git clone https://github.com/kowyo/rainbow-six-config-backup.git
+   cd rainbow-six-config-backup
+   ```
+
+4. Preview the Steam profile restore. The preview should show four files for this backup: `GameSettings.ini` and three `.save` files. Run the second command to restore them.
+
+   ```powershell
+   $account = '2c10a7b7-1685-43ba-9bfc-4b367cb414ff'
+   .\Restore.ps1 -AccountId $account -WhatIf
+   .\Restore.ps1 -AccountId $account
+   ```
+
+   If Ubisoft Connect uses a custom installation path, add `-LauncherSaveDirectory 'D:\path\to\savegames'` to both commands. If the restore reports access denied under `Program Files`, reopen PowerShell as administrator in the repository folder and rerun it.
+
+5. Launch Siege and check your equipped operator skins and card backgrounds. Once they look right, exit Siege and re-enable cloud synchronization. If Ubisoft Connect asks which save to keep, choose **Local save**. [Ubisoft local-save guide](https://www.ubisoft.com/en-gb/help/rainbow-six-siege/connectivity-and-performance/article/error-message-failed-to-load-player-profile-in-rainbow-six-siege/000061964)
+
+### Restore on an existing PC
+
 Exit the game and Ubisoft Connect, then run:
 
 ```powershell
