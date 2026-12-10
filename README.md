@@ -1,82 +1,41 @@
-# Rainbow Six Siege International Configuration Backup
+# Siege Backup
 
-Initial backup captured on November 5, 2026 at 23:42:31 (UTC+08:00).
+Back up and restore Rainbow Six Siege settings and equipped operator customization on Windows without a terminal.
 
-## Contents
+[Download the Windows x64 installer](https://github.com/kowyo/rainbow-six-config-backup/releases/latest/download/SiegeBackupSetup-x64.exe)
 
-The international edition backup contains account `GameSettings.ini` files, historical benchmark results, and local Ubisoft Connect saves. The saves under `Rainbow Six - Siege/Launcher Saves/<account>/<game ID>/` include equipped operator skins and card backgrounds. The game ID is `1843` for Steam or `635` for Ubisoft Connect and Epic.
+![Siege Backup in dark mode, with the Back up and Restore panels](docs/siege-backup.png)
 
-`manifest.json` records each original file's full path, size, modification time, and SHA-256 checksum. `.gitattributes` prevents Git from changing line endings, preserving the backup bytes.
+Run `SiegeBackupSetup-x64.exe` and open **Siege Backup** from the Start menu. The unsigned installer includes the .NET and Windows App SDK runtimes.
 
-## Backup
+## Back up
 
-Exit the game and Ubisoft Connect, open PowerShell in this repository, and run:
+1. Close Rainbow Six Siege.
+2. Open Siege Backup and select **Create backup**.
+3. Choose where to save the ZIP. It contains your `GameSettings.ini` and numbered Ubisoft Connect saves, including equipped operator skins and card backgrounds.
 
-```powershell
-.\Backup.ps1
-```
-
-The script copies the international edition directory from Windows Documents and the numbered `.save` files for matching Ubisoft account IDs. It verifies the copies and replaces `Rainbow Six - Siege/` and `manifest.json` with the new snapshot. The script prints the temporary recovery directory containing the previous snapshot.
-
-For a custom installation or a preview:
-
-```powershell
-.\Backup.ps1 -GameDirectory 'D:\My Games\Rainbow Six - Siege'
-.\Backup.ps1 -LauncherSaveDirectory 'D:\Ubisoft\Ubisoft Game Launcher\savegames'
-.\Backup.ps1 -LauncherAccountId '2c10a7b7-1685-43ba-9bfc-4b367cb414ff'
-.\Backup.ps1 -WhatIf
-```
+Use **Game folders** if your Documents or Ubisoft Connect save folders are in custom locations.
 
 ## Restore
 
-### Restore on a new Windows PC
+1. On a new PC, install the same edition of Siege and sign in with the same Ubisoft account used for the backup.
+2. Temporarily disable cloud save synchronization in Ubisoft Connect. Then fully quit Siege and Ubisoft Connect, including from the system tray. [Ubisoft cloud-sync guide](https://www.ubisoft.com/en-gb/help/connectivity-and-performance/article/disabling-cloud-sync-in-ubisoft-connect-pc/000063189)
+3. Select **Open ZIP** for a backup ZIP or **Open folder** for an extracted backup. You can also open a GitHub ZIP or a local checkout of this repository to restore its saved profiles.
+4. Select your Ubisoft account, review the file count, and choose **Restore files**. The app verifies the backup and keeps copies of any existing files it replaces. If Windows denies access, use **Restart as administrator** and reopen the backup.
+5. Launch Siege and verify your settings and customization. Re-enable cloud sync once they look right. If Ubisoft Connect asks which save to keep, choose **Local save**. [Ubisoft local-save guide](https://www.ubisoft.com/en-gb/help/rainbow-six-siege/connectivity-and-performance/article/error-message-failed-to-load-player-profile-in-rainbow-six-siege/000061964)
 
-1. Install the Steam version of Rainbow Six Siege and sign in with the same Steam and Ubisoft accounts used for the backup.
-2. Temporarily disable cloud save synchronization in Ubisoft Connect, then fully exit Ubisoft Connect and Siege. [Ubisoft cloud-sync guide](https://www.ubisoft.com/en-gb/help/connectivity-and-performance/article/disabling-cloud-sync-in-ubisoft-connect-pc/000063189)
-3. Open PowerShell and clone the repository. If Git is unavailable, download the ZIP from GitHub, extract it, and open PowerShell in the extracted folder.
+## Repository snapshot
 
-   ```powershell
-   git clone https://github.com/kowyo/rainbow-six-config-backup.git
-   cd rainbow-six-config-backup
-   ```
+`Rainbow Six - Siege/` contains settings, launcher saves, and historical benchmark results. `manifest.json` records the file sizes and SHA-256 checksums. Launcher saves are grouped by Ubisoft account and game ID. Steam uses `1843`, and Ubisoft Connect and Epic use `635`.
 
-4. Preview the Steam profile restore. The preview should show four files for this backup: `GameSettings.ini` and three `.save` files. Run the second command to restore them.
+## Build from source
 
-   ```powershell
-   $account = '2c10a7b7-1685-43ba-9bfc-4b367cb414ff'
-   .\Restore.ps1 -AccountId $account -WhatIf
-   .\Restore.ps1 -AccountId $account
-   ```
-
-   If Ubisoft Connect uses a custom installation path, add `-LauncherSaveDirectory 'D:\path\to\savegames'` to both commands. If the restore reports access denied under `Program Files`, reopen PowerShell as administrator in the repository folder and rerun it.
-
-5. Launch Siege and check your equipped operator skins and card backgrounds. Once they look right, exit Siege and re-enable cloud synchronization. If Ubisoft Connect asks which save to keep, choose **Local save**. [Ubisoft local-save guide](https://www.ubisoft.com/en-gb/help/rainbow-six-siege/connectivity-and-performance/article/error-message-failed-to-load-player-profile-in-rainbow-six-siege/000061964)
-
-### Restore on an existing PC
-
-Exit the game and Ubisoft Connect, then run:
+The app in `app/` uses WinUI 3 and was scaffolded with Microsoft WinApp CLI. Install .NET 10 and Inno Setup 6 on a Windows development PC. [Microsoft WinApp CLI](https://github.com/microsoft/WinAppCli) · [Inno Setup](https://jrsoftware.org/inno-setup)
 
 ```powershell
-.\Restore.ps1 -WhatIf
-.\Restore.ps1
+.\app\Build-Installer.ps1
 ```
 
-The script verifies the selected backup files before writing, saves any current files it will replace in a temporary recovery directory, and restores account settings and launcher saves. It prints the recovery directory and rolls back files if restoration fails. Benchmark reports are retained for reference.
+The build writes `app/artifacts/SiegeBackupSetup-x64.exe`.
 
-Settings go under your current Windows Documents folder and launcher saves go under the Ubisoft Connect `savegames` folder. The script uses the account and game IDs in the snapshot to rebuild those paths. To select one account or a custom destination:
-
-```powershell
-.\Restore.ps1 -AccountId '2c10a7b7-1685-43ba-9bfc-4b367cb414ff'
-.\Restore.ps1 -GameDirectory 'D:\My Games\Rainbow Six - Siege'
-.\Restore.ps1 -LauncherSaveDirectory 'D:\Ubisoft\Ubisoft Game Launcher\savegames'
-```
-
-Both scripts support Windows PowerShell 5.1 and PowerShell 7. `-BackupDirectory` selects an alternative repository folder. Use a private repository if you want to upload the snapshot, which includes account IDs and local paths.
-
-## Verify a file
-
-Run the following in PowerShell, replacing the example path with the file you want to check, and compare the result with its SHA256 value in `manifest.json`:
-
-```powershell
-(Get-FileHash -LiteralPath '.\path\to\GameSettings.ini' -Algorithm SHA256).Hash
-```
+Siege Backup is an independent utility. The Rainbow Six Siege wordmark belongs to Ubisoft. [Ubisoft’s Rainbow Six Siege site](https://www.ubisoft.com/en-us/game/rainbow-six/siege)
