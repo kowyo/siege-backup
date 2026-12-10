@@ -20,13 +20,9 @@ Use **Game folders** if your Documents or Ubisoft Connect save folders are in cu
 
 1. On a new PC, install the same edition of Siege and sign in with the same Ubisoft account used for the backup.
 2. Temporarily disable cloud save synchronization in Ubisoft Connect. Then fully quit Siege and Ubisoft Connect, including from the system tray. [Ubisoft cloud-sync guide](https://www.ubisoft.com/en-gb/help/connectivity-and-performance/article/disabling-cloud-sync-in-ubisoft-connect-pc/000063189)
-3. Select **Open ZIP** for a backup ZIP or **Open folder** for an extracted backup. You can also open a GitHub ZIP or a local checkout of this repository to restore its saved profiles.
+3. Select **Open ZIP** for a backup ZIP or **Open folder** for an extracted backup. If you keep your backups in a private GitHub repository, you can open its downloaded ZIP or local checkout.
 4. Select your Ubisoft account, review the file count, and choose **Restore files**. The app verifies the backup and keeps copies of any existing files it replaces. If Windows denies access, use **Restart as administrator** and reopen the backup.
 5. Launch Siege and verify your settings and customization. Re-enable cloud sync once they look right. If Ubisoft Connect asks which save to keep, choose **Local save**. [Ubisoft local-save guide](https://www.ubisoft.com/en-gb/help/rainbow-six-siege/connectivity-and-performance/article/error-message-failed-to-load-player-profile-in-rainbow-six-siege/000061964)
-
-## Repository snapshot
-
-`Rainbow Six - Siege/` contains settings, launcher saves, and historical benchmark results. `manifest.json` records the file sizes and SHA-256 checksums. Launcher saves are grouped by Ubisoft account and game ID. Steam uses `1843`, and Ubisoft Connect and Epic use `635`.
 
 ## Build from source
 
